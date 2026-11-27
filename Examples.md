@@ -95,8 +95,8 @@ every 24 hours:
     # Copy current scripts to backup dir
     run command "cp -r plugins/Skript/scripts/* backups/scripts/"
     
-    # Commit and push
-    git add "*.sk" in {_backupRepo}
+    # Commit and push (use directory name for recursive add)
+    git add "backups/scripts" in {_backupRepo}
     git commit "Auto-backup: %date%" in {_backupRepo}
     git push to origin branch main in {_backupRepo}
     
@@ -117,7 +117,7 @@ command /backup <text=main>:
         
         run command "cp -r plugins/Skript/scripts/* backups/scripts/"
         
-        git add "*.sk" in {_repo}
+        git add "backups/scripts" in {_repo}
         git commit "Manual backup: %date% (branch: %{_branch}%)" in {_repo}
         git push to origin branch %{_branch}% in {_repo}
         
@@ -146,8 +146,7 @@ command /config <text=commit|push|status>:
         run command "cp -r plugins/Skript/scripts config-backup/ 2>/dev/null || true"
         
         if {_action} = "commit":
-            git add "*.yml" in {_repo}
-            git add "scripts/*.sk" in {_repo}
+            git add "config-backup" in {_repo}
             git commit "Config update: %date%" in {_repo}
             send "&aCommitted config changes"
             
@@ -178,7 +177,7 @@ command /sync push:
         git init in "plugins/Skript/scripts"
         set {_repo} to last initialized git repository
         
-        git add "*.sk" in {_repo}
+        git add "plugins/Skript/scripts" in {_repo}
         
         if git is clean in {_repo}:
             send "&cNo changes to sync"

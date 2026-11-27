@@ -50,16 +50,18 @@ git clone "https://github.com/ryanpeng69/SkGit.git" to "plugins/SkGit"
 
 Adds file contents to the staging area.
 
+> **Note**: JGit does not support fileglobs (e.g., `*.sk`). Use a directory name to add all files in that directory recursively (e.g., `git add "scripts"` adds all files under `scripts/`).
+
 **Patterns:**
 
 *   `git add "file.txt"`
 *   `git add "file1.txt", "file2.txt"`
-*   `git add "*.sk" in {_repo}`
+*   `git add "scripts" in {_repo}`
 
 **Example:**
 
 ```skript
-git add "plugins/Skript/scripts/*.sk"
+git add "plugins/Skript/scripts"
 git add "config.yml", "README.md" in {_repo}
 ```
 
@@ -69,10 +71,12 @@ git add "config.yml", "README.md" in {_repo}
 
 Removes files from the working tree and index.
 
+> **Note**: JGit does not support fileglobs. Use directory names or explicit file paths.
+
 **Patterns:**
 
 *   `git remove "old-file.txt"`
-*   `git remove "*.tmp" in {_repo}`
+*   `git remove "temp" in {_repo}`
 
 ***
 
@@ -108,7 +112,7 @@ Records changes to the repository.
 **Example:**
 
 ```skript
-git add "*.sk"
+git add "scripts"
 git commit "Add new Skript scripts"
 ```
 
@@ -467,8 +471,8 @@ command /deploy:
         git init in "plugins/Skript/scripts"
         set {_repo} to last initialized git repository
         
-        # Add all script files
-        git add "*.sk" in {_repo}
+        # Add all script files (use directory name for recursive add)
+        git add "plugins/Skript/scripts" in {_repo}
         
         # Check if there are changes
         if git is clean in {_repo}:

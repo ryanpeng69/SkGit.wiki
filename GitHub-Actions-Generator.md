@@ -248,7 +248,7 @@ command /validate:
         git init in "plugins/Skript/scripts"
         set {_repo} to last initialized git repository
         
-        # Run syntax check
+        # Run syntax check (bash glob is fine here)
         run command "java -jar skript.jar --parse plugins/Skript/scripts/*.sk"
         
         if result = 0:
@@ -282,7 +282,7 @@ Go to GitHub repo → Settings → Secrets and variables → Actions:
 ### 4. Push and Test
 
 ```skript
-git add "*.sk"
+git add "plugins/Skript/scripts"
 git commit "Initial commit with CI/CD"
 git push to origin branch main
 ```

@@ -242,9 +242,8 @@ set {_repo} to last initialized git repository
 
 JGit loads entire repo into memory. For very large repos (>1GB):
 
-*   Consider shallow clones (not yet supported)
-*   Use sparse checkout (not yet supported)
-*   Regular `git gc` helps
+*   Regular `git gc` helps reduce size
+*   Consider splitting into smaller repositories
 
 ### Rate limiting?
 

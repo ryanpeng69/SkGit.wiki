@@ -4,7 +4,7 @@ This guide will walk you through setting up SkGit and performing your first git 
 
 ## Installation
 
-### Via Modrinth (Recommended)
+### Via Modrinth
 
 1.  Visit [SkGit on Modrinth](https://modrinth.com/plugin/SkGit/versions)
 2.  Download the latest version for your Minecraft version
@@ -114,8 +114,8 @@ git clone "https://github.com/username/repo.git" to "plugins/MyRepo"
 # Initialize or clone first
 git init
 
-# Add files
-git add "plugins/Skript/scripts/*.sk"
+# Add files (use directory name to add all files recursively)
+git add "plugins/Skript/scripts"
 
 # Commit changes
 git commit "Initial commit"
@@ -134,8 +134,8 @@ Many effects work with the "last initialized/cloned repository":
 ```skript
 git init in "my-project"
 set {_repo} to last initialized git repository
-# Now use {_repo} in other effects
-git add "*.sk" in {_repo}
+# Now use {_repo} in other effects (use directory name to add all files recursively)
+git add "scripts" in {_repo}
 git commit "Add scripts" in {_repo}
 ```
 
