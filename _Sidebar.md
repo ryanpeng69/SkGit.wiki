@@ -1,11 +1,8 @@
 # SkGit Wiki
 
 *   [Home](Home)
-*   [Getting Started](Getting-Started)
-*   [Syntax Reference](Syntax-Reference)
 *   [Configuration](Configuration)
-*   [Examples](Examples)
-*   [GitHub Actions Generator](GitHub-Actions-Generator)
+*   [Syntax Comparison](Syntax-Comparison)
 *   [FAQ & Troubleshooting](FAQ)
 
 ***
@@ -17,4 +14,3 @@
 *   [SkDocs](https://skdocs.org/docs?addon=SkGit)
 *   [SkriptHub](https://skripthub.net/docs/?addon=SkGit)
 *   [Issues](https://github.com/ryanpeng69/SkGit/issues)
-*   [Discord](https://discord.gg/EuB8kMDuGJ)

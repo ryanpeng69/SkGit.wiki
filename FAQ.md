@@ -16,12 +16,12 @@ SkGit is a Skript addon that provides Git version control functionality directly
 
 ### What Skript version is required?
 
-Skript 2.15+ (uses SKR registration system)
+Skript 2.15+ (For SKR to work)
 
 ### Where can I download SkGit?
 
-*   [Modrinth](https://modrinth.com/plugin/SkGit/versions) (recommended)
-*   [GitHub Releases](https://github.com/ryanpeng69/SkGit/releases)
+*   [Modrinth](https://modrinth.com/plugin/SkGit/versions)
+*   [GitHub](https://github.com/ryanpeng69/SkGit/releases)
 
 ***
 
@@ -37,23 +37,15 @@ Skript 2.15+ (uses SKR registration system)
 3.  Ensure **Skript 2.15+** is installed
 4.  Check console for specific error messages
 
-### "SKR not found" / Registration errors
-
-**Cause**: SKR library not loaded.
-**Solution**: SKR is bundled with SkGit. If you see this error, try:
-
-1.  Re-download the JAR from Modrinth/GitHub
-2.  Ensure no other Skript addons conflict
-3.  Check for duplicate JARs in plugins folder
-
 ### Plugin doesn't create config.yml
 
-**Cause**: Permissions or filesystem issue.
+**Cause**: The server didn't restart or filesystem issue.
 **Solution**:
 
-1.  Ensure server has write access to `plugins/SkGit/`
-2.  Run `/skgit reload` to force config creation
-3.  Check console for error messages on startup
+1.  Make sure you restarted the server after install
+2.  Ensure server has write access to `plugins/SkGit/`
+3.  Run `/skgit reload` to force config creation
+4.  Check console for error messages on startup
 
 ***
 
@@ -62,15 +54,7 @@ Skript 2.15+ (uses SKR registration system)
 ### "Credentials was not set"
 
 **Cause**: `credentials.yml` exists but username/password are empty.
-**Solution**:
-
-1.  Edit `plugins/SkGit/credentials.yml`
-2.  Add your GitHub username and Personal Access Token:
-    ```yaml
-    name: "YourUsername"
-    password: "ghp_YourTokenHere"
-    ```
-3.  Run `/skgit reload`
+**Solution**: see [Configuration](Configuration)
 
 ### "Authentication failed" / "Invalid credentials"
 
@@ -93,12 +77,13 @@ Skript 2.15+ (uses SKR registration system)
 
 ### Can I use SSH keys instead of HTTPS tokens?
 
-**Yes!** Configure SSH on the server:
+**No.** SkGit currently only supports HTTPS authentication via Personal Access Token. SSH key authentication is not implemented.
 
-1.  Generate key: `ssh-keygen -t ed25519`
-2.  Add public key to GitHub: Settings → SSH Keys
-3.  Use SSH URLs: `git@github.com:user/repo.git`
-4.  No credentials.yml needed for SSH
+Use HTTPS URLs: `https://github.com/user/repo.git` with a PAT in credentials.yml. (see [Configuration](Configuration))
+
+### Can I use environment variables for credentials?
+
+**No.** Credentials must be stored in `credentials.yml`. Environment variable substitution is not supported. The file is read directly without parsing for `${ENV_VAR}` patterns.
 
 ### How do I use a Personal Access Token (PAT)?
 
@@ -114,27 +99,18 @@ Skript 2.15+ (uses SKR registration system)
 
 ## Git Operations
 
-### "Repository not found" / "Not a git repository"
-
-**Cause**: Running git commands in non-git directory.
-**Solution**:
-
-1.  Run `git init` first, or
-2.  Use `git clone` to create repository, or
-3.  Specify repository in effect: `git add "file" in {_repo}`
-
 ### "Failed to push" / "Rejected" / "Non-fast-forward"
 
 **Cause**: Remote has commits you don't have locally.
 **Solution**:
 
-```skript
+```python
 # Pull first, then push
-git pull from origin branch main
-git push to origin branch main
+{_git} pull
+{_git} push
 
 # Or force push (CAREFUL - overwrites remote!)
-git push to origin branch main force
+{_git} force push
 ```
 
 ### "Merge conflict" / "Conflicting files"
@@ -142,200 +118,83 @@ git push to origin branch main force
 **Cause**: Local and remote changes conflict.
 **Solution**:
 
-1.  Check conflicts: `git status` → look for "conflicting"
+1.  Check conflicts: `send conflicting files of {_git}`
 2.  Resolve manually in files
-3.  `git add` resolved files
-4.  `git commit` to complete merge
+3.  `{_git} add all` resolved files
+4.  `{_git} commit "commit-msg"` to complete merge
 
 ### "Directory not empty" when cloning
 
 **Cause**: Target directory exists and has files.
 **Solution**:
 
-```skript
+```python
 # Clone to new/empty directory
-git clone "url" to "new-empty-folder"
+git clone "https://github.com/username/repo.git" to "new-empty-folder"
 
-# Or remove existing first (careful!)
-run command "rm -rf existing-folder"
-git clone "url" to "existing-folder"
+# Empty the folder first then clone
+git clone "https://github.com/username/repo.git" to "existing-folder"
 ```
 
-### How do I checkout a specific branch?
+### I did `git pull` without committing my changes - can I restore my lost files?
 
-```skript
-git checkout "branch-name"
-# Or create and checkout:
-git checkout -b "new-branch"
+**Cause**: You had uncommitted local changes and ran `git pull`. If the pull brought in changes that conflict with your uncommitted work, Git/JGit may have overwritten or lost your local changes. This is why you should **always commit or stash before pulling**.
+
+**Solution**: Try these recovery methods in order:
+
+1.  **Check `missing files` and `untracked files`** - your changes might be there:
+    ```python
+    send missing files of {_git}
+    send untracked files of {_git}
+    ```
+
+2.  **Use native git `reflog`** (requires git CLI installed on server):
+    ```bash
+    # Run in the repository directory
+    git reflog
+    git checkout HEAD@{1} -- <file-path>
+    ```
+
+**Prevention - Always do this before pulling:**
+
+```python
+# Option 1: Commit your work
+{_git} add "your-files"
+{_git} commit "save before pull"
+{_git} pull
+
+# Option 2: Stash your work
+{_git} stash
+{_git} pull
+{_git} stash apply
 ```
+
+> **WARNING**: `git pull` with uncommitted changes is risky. JGit's merge behavior may differ from native git. Always commit or stash first.
 
 ### How do I see commit history?
 
-```skript
-set {_commits::*} to commits of {_repo} from "main" to "HEAD"
-loop {_commits::*}:
-    send "&e%author of loop-value%: &f%message of loop-value%"
-```
-
-***
-
-## Skript Integration
-
-### How do I use git in Skript events?
-
-```skript
-on script load:
-    git init in "plugins/Skript/scripts"
-    set {_repo} to last initialized git repository
-
-on skript reload:
-    git add "*.sk" in {_repo}
-    git commit "Auto-commit on reload: %date%" in {_repo}
-```
-
-### Can I use variables for paths?
-
-```skript
-set {_path} to "plugins/Skript/scripts/%player%.sk"
-git add "%{_path}%"
-```
-
-### How do I handle errors in Skript?
-
-```skript
-try:
-    git push to origin branch main
-    send "&aSuccess!"
-catch:
-    send "&cFailed: %error%"
-```
-
-### Does SkGit work with Skript's `run command`?
-
-Yes, but prefer native SkGit effects for better error handling:
-
-```skript
-# Good (native)
-git push to origin branch main
-
-# Works but less control
-run command "git push origin main"
-```
-
-***
-
-## Performance & Limits
-
-### Is SkGit thread-safe?
-
-**Current limitation**: The "last repository" (`last initialized git repository`) is stored in a **global static variable**. In high-concurrency scenarios (multiple players running git commands simultaneously), this may cause race conditions.
-
-**Workaround**: Always capture the repository immediately:
-
-```skript
-git init in "path"
-set {_repo} to last initialized git repository
-# Use {_repo} immediately, don't rely on "last" later
-```
-
-### Large repositories?
-
-JGit loads entire repo into memory. For very large repos (>1GB):
-
-*   Regular `git gc` helps reduce size
-*   Consider splitting into smaller repositories
-
-### Rate limiting?
-
-GitHub API has rate limits. SkGit uses git protocol (not API) for most operations, so limits are higher. For API calls (issues, releases), implement caching.
-
-***
-
-## Common Error Messages
-
-| Error | Cause | Solution |
-|-------|-------|----------|
-| `Could not read from remote repository` | Wrong URL, no auth, no network | Check URL, credentials, internet |
-| `Permission denied (publickey)` | SSH key not authorized | Add public key to GitHub |
-| `Repository not found` | Wrong path, not initialized | Run `git init` or `git clone` |
-| `Not a valid repository` | Corrupted .git folder | Delete .git and re-init |
-| `Timeout` | Slow network, large repo | Increase timeout, use shallow clone |
-| `Out of memory` | Repo too large for heap | Increase Java heap: `-Xmx2G` |
-
-***
-
-## Advanced Usage
-
-### Using with Multiple Repositories
-
-```skript
-# Each repo needs its own variable
-git init in "repo1"
-set {_repo1} to last initialized git repository
-
-git init in "repo2"
-set {_repo2} to last initialized git repository
-
-# Use specific repo variable
-git add "file" in {_repo1}
-git add "file" in {_repo2}
-```
-
-### Automating with Skript Tasks
-
-```skript
-every 1 hour:
-    git init in "plugins/Skript/scripts"
-    set {_repo} to last initialized git repository
-    git fetch from origin in {_repo}
-    set {_commits::*} to commits of {_repo} from "HEAD" to "origin/main"
-    if size of {_commits::*} > 0:
-        git pull from origin branch main in {_repo}
-        skript reload all scripts
-```
-
-### Custom Git Commands
-
-For unsupported git commands, use `run command`:
-
-```skript
-run command "git -C plugins/Skript/scripts log --oneline -10"
+```python
+send commits of {_repo}
 ```
 
 ***
 
 ## Getting Help
 
-### Before Reporting an Issue
-
 1.  Check this FAQ
-2.  Search [GitHub Issues](https://github.com/ryanpeng69/SkGit/issues)
-3.  Try latest version
-4.  Include:
-    *   SkGit version (`/skgit`)
-    *   PaperMC version (`/version`)
-    *   Skript version (`/skript version`)
-    *   Full error message
+2.  Check if you miss something
+3.  Search [GitHub Issues](https://github.com/ryanpeng69/SkGit/issues)
+4.  Try latest version
+5.  Post on [GitHub Issues](https://github.com/ryanpeng69/SkGit/issues):
+    *   Skript Information (`/sk info`)
+    *   Error Stack Trace
     *   Steps to reproduce
-
-### Support Channels
-
-*   **GitHub Issues**: [Bug reports, feature requests](https://github.com/ryanpeng69/SkGit/issues)
-*   **Discord**: [SkUnity Discord](https://discord.gg/EuB8kMDuGJ) - #skgit channel
-*   **Documentation**: [SkDocs](https://skdocs.org/docs?addon=SkGit) | [SkriptHub](https://skripthub.net/docs/?addon=SkGit)
-
-### Contributing
-
-*   Fork the repo
-*   Make changes
-*   Submit PR
-*   See [CONTRIBUTING.md](https://github.com/ryanpeng69/SkGit/blob/main/CONTRIBUTING.md) (if exists)
 
 ***
 
-## See Also
+## Other Pages
 
-*   [Getting Started](Getting-Started) - Basic setup
-*   [Syntax Reference](Syntax-Reference) - All commands
-*   [Configuration](Configuration) - Config options
-*   [Examples](Examples) - Ready-to-use scripts
+*   [Home](Home)
+*   [Configuration](Configuration)
+*   [Syntax Comparison](Syntax-Comparison)
+*   [FAQ & Troubleshooting](FAQ)

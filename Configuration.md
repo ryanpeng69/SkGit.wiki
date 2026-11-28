@@ -9,25 +9,20 @@ Located at `plugins/SkGit/config.yml`
 ```yaml
 # Path to credentials file (relative to server root or absolute)
 credentials_path: "plugins/SkGit/credentials.yml"
-
-# Logging configuration
 log:
-  # Log git actions to console
-  actions: false
-
-# Error and warning broadcast settings
+   # Whether to log actions such as commit, push, add, rm, etc.
+   actions: true
 send_error:
-  # Send errors to server console
   console: true
-  # Broadcast errors to online operators
   ops: true
-
 send_warning:
-  warnings:
-    # Warn when credentials file is missing
-    file_missing: true
-    # Warn when credentials are not configured
-    credentials: true
+   console: true
+   ops: true
+   warnings:
+      # File could not be found (`credentials.yml`, `git add`, and `git remove`
+      file_missing: true
+      # Credentials is invalid (name and password are empty)
+      credentials: true
 ```
 
 ### Configuration Options
@@ -35,7 +30,7 @@ send_warning:
 | Path | Type | Default | Description |
 |------|------|---------|-------------|
 | `credentials_path` | String | `plugins/SkGit/credentials.yml` | Path to credentials YAML file |
-| `log.actions` | Boolean | `false` | Log all git operations to console |
+| `log.actions` | Boolean | `true` | Log all git operations to console |
 | `send_error.console` | Boolean | `true` | Print errors to server console |
 | `send_error.ops` | Boolean | `true` | Broadcast errors to operators |
 | `send_warning.warnings.file_missing` | Boolean | `true` | Warn when credentials file missing |
@@ -53,118 +48,32 @@ This reloads both `config.yml` and `credentials.yml`.
 
 ## Credentials Config (`credentials.yml`)
 
-Located at `plugins/SkGit/credentials.yml` (or custom path from config)
+Authentication is needed for actions such as fetch, pull, and push.
 
-```yaml
-# Git username (GitHub username for HTTPS)
-name: "your-github-username"
+### GitHub
 
-# Git password (Personal Access Token for HTTPS)
-password: "ghp_yourPersonalAccessToken"
-```
+#### 1. How to get your token:
 
-### Setting Up GitHub Credentials
+1.  Navigate to [Personal Access Tokens](https://github.com/settings/personal-access-tokens).
 
-1.  **Create a Personal Access Token:**
-    *   Go to [GitHub Settings → Developer Settings → Personal Access Tokens](https://github.com/settings/tokens)
-    *   Click "Generate new token (classic)"
-    *   Give it a name (e.g., "SkGit Server")
-    *   Select scopes: **`repo`** (full control of private repositories)
-    *   Copy the token (starts with `ghp_`)
+2.  Click on `Generate new token`. <img width="921" height="316" alt="Personal Access Tokens" src="https://github.com/user-attachments/assets/ac2ccef7-0550-475c-aca2-f3d9fc06b1d9" />
 
-2.  **Configure credentials.yml:**
-    ```yaml
-    name: "YourGitHubUsername"
-    password: "ghp_xxxxxxxxxxxxxxxxxxxx"
-    ```
+3.  Choose a name for it and select the permission you want.
 
-3.  **Reload SkGit:**
-        /skgit reload
+4.  Click on `Generate token`.
 
-### Using SSH Authentication
+#### 2. How to use your token:
 
-For SSH, you don't need credentials.yml. Instead:
+1.  Open `plugins/SkGit/credentials.yml`.
+2.  Paste your token to the **name** field.
+3.  Run command `/skgit reload`.
 
-1.  Generate SSH key on server:
-    ```bash
-    ssh-keygen -t ed25519 -C "your-email@example.com"
-    ```
+### GitLab
 
-2.  Add public key to GitHub:
-    *   Copy `~/.ssh/id_ed25519.pub`
-    *   Go to GitHub Settings → SSH Keys → New SSH Key
-
-3.  Use SSH URLs:
-    ```skript
-    git clone "git@github.com:username/repo.git"
-    git push to origin branch main
-    ```
-
-***
-
-## Advanced Configuration
-
-### Custom Credentials Path
-
-To use a credentials file outside the plugin folder:
-
-```yaml
-# config.yml
-credentials_path: "/home/minecraft/git-credentials.yml"
-```
-
-Ensure the file is readable by the server process.
-
-### Disabling Error Broadcasts
-
-If error broadcasts to ops are too noisy:
-
-```yaml
-# config.yml
-send_error:
-  console: true
-  ops: false  # Disable ops broadcast
-
-send_warning:
-  warnings:
-    file_missing: false
-    credentials: false
-```
-
-### Enabling Action Logging
-
-For debugging git operations:
-
-```yaml
-# config.yml
-log:
-  actions: true
-```
-
-This logs every git operation to console:
-
-    [SkGit] Successfully cloned https://github.com/user/repo.git to "/home/minecraft/repo"
-    [SkGit] Successfully pushed to origin/main
-
-***
-
-## Environment Variables (Alternative)
-
-You can also set credentials via environment variables (higher priority than config):
-
-```bash
-export SKGIT_USERNAME="your-username"
-export SKGIT_PASSWORD="ghp_yourtoken"
-```
-
-Then in `credentials.yml`:
-
-```yaml
-name: "${SKGIT_USERNAME}"
-password: "${SKGIT_PASSWORD}"
-```
-
-> **Note**: Environment variable substitution requires a custom wrapper script or startup modification.
+1.  Open `plugins/SkGit/credentials.yml`.
+2.  Type your username in the **name** field.
+3.  Type your password in the **password** field.
+4.  Run command `/skgit reload`.
 
 ***
 
@@ -208,8 +117,9 @@ password: "${SKGIT_PASSWORD}"
 
 ***
 
-## See Also
+## Other Pages
 
-*   [Getting Started](Getting-Started) - Initial setup guide
-*   [Syntax Reference](Syntax-Reference) - Complete syntax documentation
-*   [Examples](Examples) - Usage examples
+*   [Home](Home)
+*   [Configuration](Configuration)
+*   [Syntax Comparison](Syntax-Comparison)
+*   [FAQ & Troubleshooting](FAQ)
