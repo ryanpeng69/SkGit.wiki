@@ -16,6 +16,10 @@ Welcome to the **SkGit** wiki! SkGit is a [Skript](https://github.com/SkriptLang
 *   **[Syntax Comparison](Syntax-Comparison)** - Comparison charts for commonly confused syntaxes (stash, checkout, reset, pull, branches, remotes, git status types)
 *   **[FAQ & Troubleshooting](FAQ)** - Common issues and solutions
 
+[![SkDocsViewTheDocs](https://skdocs.org/viewdocs.png)](https://skdocs.org/?addon=SkGit)
+[![SkriptHubViewTheDocs](https://skripthub.net/static/addon/ViewTheDocsButton.png)](https://skripthub.net/docs/?addon=SkGit)
+[![Available on Modrinth](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/available/modrinth_vector.svg)](https://modrinth.com/plugin/SkGit)
+
 ***
 
 ## Getting Started
