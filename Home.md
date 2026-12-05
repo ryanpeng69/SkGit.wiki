@@ -17,7 +17,7 @@ Welcome to the **SkGit** wiki! SkGit is a [Skript](https://github.com/SkriptLang
 *   **[FAQ & Troubleshooting](FAQ)** - Common issues and solutions
 
 [![SkDocsViewTheDocs](https://skdocs.org/viewdocs.png)](https://skdocs.org/?addon=SkGit)
-[![SkriptHubViewTheDocs](https://skripthub.net/static/addon/ViewTheDocsButton.png)](https://skripthub.net/docs/?addon=SkGit)
+[![SkriptHubViewTheDocs](https://skripthub.net/static/addon/ViewTheDocsButton.png)](https://skripthub.net/docs/?addon=SkGit) <a href="https://docs.skunity.com/syntax/search/addon:SkGit"> <img src="https://docs.skunity.com/skunity/library/Docs/Assets/assets/images/buttons/v2/get-the-syntax-black.png" width=210 alt="description"> </a>
 
 [//]: # "[![Available on Modrinth](https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/available/modrinth_vector.svg)](https://modrinth.com/plugin/SkGit)"
 
