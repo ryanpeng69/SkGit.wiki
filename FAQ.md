@@ -10,7 +10,7 @@ SkGit is a Skript addon that provides Git version control functionality directly
 
 ### What Minecraft versions are supported?
 
-*   **Minimum**: PaperMC 1.21.7 (required for dialog features)
+*   **Minimum**: PaperMC 1.21 (required for skript 2.15)
 *   **Tested**: 1.21.11, 26.3
 *   **Java**: 21+
 
